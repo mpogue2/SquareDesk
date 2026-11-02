@@ -47,7 +47,7 @@ macx {
 #
 macx {
     # Apple SDK to build against.  See the NOTE in the next block before changing it.
-    isEmpty(MAC_SDK):      MAC_SDK = macosx27.0
+    isEmpty(MAC_SDK):      MAC_SDK = macosx27.2
 
     # Where ../juce-install puts the static JUCE library, and where the JUCE modules live.
     isEmpty(JUCE_ROOT):    JUCE_ROOT = $$(HOME)/JUCEProjects/libJUCEstatic
