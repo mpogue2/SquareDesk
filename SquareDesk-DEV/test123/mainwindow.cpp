@@ -2700,19 +2700,25 @@ void MainWindow::on_UIUpdateTimerTick(void)
             int row = getSelectionRowForFilename(currentMP3filenameWithPath);
             if (row != -1)
             {
-                // update songTable with Recent * and Age 0, because it's been played!
-                ui->songTable->item(row, kAgeCol)->setText("0");
-                ui->songTable->item(row, kAgeCol)->setTextAlignment(Qt::AlignCenter);
-
-                ui->songTable->item(row, kRecentCol)->setText(ageToRecent("0"));
-                ui->songTable->item(row, kRecentCol)->setTextAlignment(Qt::AlignCenter);
-
                 pathsOfCalledSongs.insert(ui->songTable->item(row, kPathCol)->data(Qt::UserRole).toString());
                 // ((SongTitleLabel *)(ui->songTable->cellWidget(row,kTitleCol)))->setSongUsed(true);
 
-                // Last, because with sorting on this can move the row, and row is not used again.
-                setDateLastPlayedCell(row, QDateTime::currentDateTime(),
-                                      ui->songTable->item(row, kAgeCol)->foreground());  // issue #1783
+                // Only update Age, Recent and Date Last Played when this play counts for the club
+                //   currently shown (issue #1831).
+                const QDateTime now = QDateTime::currentDateTime();
+                if (songSettings.playCountsForCurrentClub(now.toUTC()))
+                {
+                    // update songTable with Recent * and Age 0, because it's been played!
+                    ui->songTable->item(row, kAgeCol)->setText("0");
+                    ui->songTable->item(row, kAgeCol)->setTextAlignment(Qt::AlignCenter);
+
+                    ui->songTable->item(row, kRecentCol)->setText(ageToRecent("0"));
+                    ui->songTable->item(row, kRecentCol)->setTextAlignment(Qt::AlignCenter);
+
+                    // Last, because with sorting on this can move the row, and row is not used again.
+                    setDateLastPlayedCell(row, now,
+                                          ui->songTable->item(row, kAgeCol)->foreground());  // issue #1783
+                }
             }
         }
     }
@@ -7926,24 +7932,29 @@ void MainWindow::on_playButton_clicked()
             firstTimeSongIsPlayed = false;
             saveCurrentSongSettings();
             if (!ui->actionDon_t_Save_Plays->isChecked()) {
-                ui->songTable->setSortingEnabled(false);
+                // Only update Age, Recent and Date Last Played when this play counts for the club
+                //   currently shown (issue #1831).
+                const QDateTime now = QDateTime::currentDateTime();
+                if (songSettings.playCountsForCurrentClub(now.toUTC())) {
+                    ui->songTable->setSortingEnabled(false);
 
-                int row;
-                row = getSelectionRowForFilename(currentMP3filenameWithPath);
+                    int row;
+                    row = getSelectionRowForFilename(currentMP3filenameWithPath);
 
-                if (row != -1)
-                {
-                        ui->songTable->item(row, kAgeCol)->setText("0");
-                        ui->songTable->item(row, kAgeCol)->setTextAlignment(Qt::AlignCenter);
+                    if (row != -1)
+                    {
+                            ui->songTable->item(row, kAgeCol)->setText("0");
+                            ui->songTable->item(row, kAgeCol)->setTextAlignment(Qt::AlignCenter);
 
-                        ui->songTable->item(row, kRecentCol)->setText(ageToRecent("0"));
-                        ui->songTable->item(row, kRecentCol)->setTextAlignment(Qt::AlignCenter);
+                            ui->songTable->item(row, kRecentCol)->setText(ageToRecent("0"));
+                            ui->songTable->item(row, kRecentCol)->setTextAlignment(Qt::AlignCenter);
 
-                        setDateLastPlayedCell(row, QDateTime::currentDateTime(),
-                                              ui->songTable->item(row, kAgeCol)->foreground());  // issue #1783
+                            setDateLastPlayedCell(row, now,
+                                                  ui->songTable->item(row, kAgeCol)->foreground());  // issue #1783
+                    }
+
+                    ui->songTable->setSortingEnabled(true);
                 }
-
-                ui->songTable->setSortingEnabled(true);
             }
 
             // qDebug() << "on_playButton_clicked(): " << switchToLyricsOnPlay << songTypeNamesForSinging << currentSongTypeName;

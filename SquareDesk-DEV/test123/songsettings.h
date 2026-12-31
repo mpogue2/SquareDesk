@@ -114,6 +114,9 @@ public:
     //   schedules (see clubsSeededFromSessions()).  Set before openDatabase().
     void setSeedClubSchedules(bool withSchedules) { seed_club_schedules = withSchedules; }
     int getClubForAges() const { return club_for_ages_id; }
+    // Whether a play at `utc` counts toward Age, Recent and Date Last Played for the club
+    //   currently selected by setClubForAges() (issue #1831).
+    bool playCountsForCurrentClub(const QDateTime &utc = QDateTime::currentDateTimeUtc());
     // lastPlayed, if given, also gets the instant behind each age, in local time (issue #1783).
     //   For the club set by setClubForAges(), or Other, or All (issue #1721).
     void getSongAges(QHash<QString,QString> &ages, QHash<QString,QDateTime> *lastPlayed = nullptr);

@@ -1201,6 +1201,17 @@ void SongSettings::getSongAges(QHash<QString,QString> &ages, QHash<QString,QDate
     }
 }
 
+// Whether a play at `utc` counts toward Age, Recent and Date Last Played for the club currently
+//   selected by setClubForAges() (issue #1831).
+bool SongSettings::playCountsForCurrentClub(const QDateTime &utc)
+{
+    if (club_for_ages_id == kClubAll) {
+        return true;
+    }
+    const ClubPlayMatcher matcher = clubPlayMatcher(getClubInfo(), club_for_ages_id, utc.toLocalTime().date());
+    return matcher.matches(utc);
+}
+
 // A play counts for a club when it happened during one of the club's events, and for Other when it
 //   happened during none (issue #1721), whatever session it was recorded under.  So editing a rule,
 //   or adding a one-off, changes Age and Recent for past plays too.  played_on is written about a
